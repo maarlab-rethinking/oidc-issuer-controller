@@ -6,6 +6,16 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-17
+
+### Security
+- Built with Go 1.27.5, which carries security fixes to `net/http`, `encoding/json`, `mime` and
+  `mime/multipart`. The controller serves its metrics and probes over `net/http` and decodes JSON
+  from the clusters' API servers and the public issuer URL.
+
+### Changed
+- Built with the Kubernetes 0.37.4 client libraries and the AWS SDK for Go v2 1.49.1.
+
 ## [0.1.1] - 2026-12-16
 
 ### Security
@@ -38,6 +48,7 @@ All notable changes are recorded here. The format follows
 - Refusal of kubeconfigs with exec or auth-provider plugins, file paths, a proxy, impersonation,
   plain HTTP or disabled TLS verification (`KubeconfigUnsafe`).
 
-[Unreleased]: https://github.com/maarlab-rethinking/oidc-issuer-controller/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/maarlab-rethinking/oidc-issuer-controller/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/maarlab-rethinking/oidc-issuer-controller/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/maarlab-rethinking/oidc-issuer-controller/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/maarlab-rethinking/oidc-issuer-controller/releases/tag/v0.1.0
