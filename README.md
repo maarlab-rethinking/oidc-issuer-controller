@@ -46,7 +46,7 @@ The issuer is fixed for the life of the cluster: changing it invalidates every t
 - [Runbook](docs/runbook.md): every condition reason and Event, and what to do about each.
 - [API reference](docs/api.md), generated from the Go types.
 - [Chart README](charts/oidc-issuer-controller/README.md): every value.
-- [Examples](examples/): the controller's own cluster, a Cluster API cluster, a MinIO bucket without
+- [Examples](examples/): the controller's own cluster, a Cluster API cluster, a RustFS bucket without
   verification.
 - [Changelog](CHANGELOG.md), [releasing](RELEASE.md), [security policy](SECURITY.md),
   [contributing](CONTRIBUTING.md).
@@ -108,7 +108,7 @@ the documents in place, so pruning it never breaks federation for a running clus
 
 ```console
 make test                         # unit tests + envtest (a real kube-apiserver and etcd)
-make test-integration             # the S3 store against MinIO; needs Docker
+make test-integration             # the S3 store against RustFS; needs Docker
 make lint vulncheck helm-lint
 make generate manifests api-docs  # after touching api/ or an RBAC marker; CI fails on drift
 make docker                       # build the image

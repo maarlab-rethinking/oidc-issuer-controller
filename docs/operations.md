@@ -103,5 +103,5 @@ it; the [changelog](../CHANGELOG.md) is the compatibility contract.
 | | |
 |---|---|
 | Kubernetes | any version that serves ServiceAccount issuer discovery (1.21 and later); tested with envtest 1.37 and end to end in kind on 1.36 |
-| Object storage | any S3-compatible service; tested against MinIO, used with Cloudflare R2 |
+| Object storage | any S3-compatible service; tested against RustFS, used with Cloudflare R2 |
 | Relying parties | anything that follows OpenID Connect discovery: Entra ID, AWS IAM, GCP, OpenBao |
