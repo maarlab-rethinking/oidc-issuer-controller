@@ -57,6 +57,11 @@ request.
 
 ## Pull requests
 
+Every change reaches `main` through a pull request, maintainers' included: a repository ruleset
+rejects direct pushes, and it lets a pull request merge only when it is up to date with `main` and
+every check of the CI and govulncheck workflows has passed. Nobody can bypass it. A vulnerability
+published in a dependency therefore blocks every merge until a pull request fixes it.
+
 Pull requests are merged with a merge commit. Nothing is squashed or rebased on the way in, so your
 commits reach `main` as you wrote them, with their hashes and their signatures; sign them
 (`git commit -S`) if you can. The branch itself is what gets reviewed: before asking for a review,
