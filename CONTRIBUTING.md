@@ -17,7 +17,7 @@ exempt, by author.
 
 ```console
 make test                         # unit tests + envtest (a real kube-apiserver and etcd)
-make test-integration             # the S3 store against MinIO; needs Docker
+make test-integration             # the S3 store against RustFS; needs Docker
 make lint vulncheck helm-lint
 make generate manifests api-docs  # after touching api/ or an RBAC marker; CI fails on drift
 ```

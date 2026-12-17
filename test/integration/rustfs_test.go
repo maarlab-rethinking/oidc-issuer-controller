@@ -5,7 +5,7 @@ Copyright 2026 Maarlab Rethinking.
 Licensed under the Apache License, Version 2.0 (the "License").
 */
 
-// Package integration runs the S3 store against a real S3 server, MinIO. It needs a
+// Package integration runs the S3 store against a real S3 server, RustFS. It needs a
 // Docker-compatible daemon (testcontainers): run it with `make test-integration`.
 package integration
 
@@ -32,30 +32,31 @@ const (
 	bucket       = "issuers"
 )
 
-// minioImage defaults to Chainguard's MinIO build: MinIO no longer publishes community
-// images to Docker Hub or Quay. Override with MINIO_IMAGE.
-func minioImage() string {
-	if img := os.Getenv("MINIO_IMAGE"); img != "" {
+// rustfsImage defaults to a stable RustFS release from GHCR, not Docker Hub, which rejects
+// anonymous pulls from CI runners now and then. RustFS replaces MinIO, whose community edition
+// was archived in April 2026. Override with RUSTFS_IMAGE.
+func rustfsImage() string {
+	if img := os.Getenv("RUSTFS_IMAGE"); img != "" {
 		return img
 	}
-	return "cgr.dev/chainguard/minio:latest"
+	return "ghcr.io/rustfs/rustfs:1.0.7"
 }
 
-func startMinIO(t *testing.T) string {
+func startRustFS(t *testing.T) string {
 	t.Helper()
 	ctx := context.Background()
-	ctr, err := testcontainers.Run(ctx, minioImage(),
-		testcontainers.WithCmd("server", "/data"),
+	ctr, err := testcontainers.Run(ctx, rustfsImage(),
 		testcontainers.WithEnv(map[string]string{
-			"MINIO_ROOT_USER":     rootUser,
-			"MINIO_ROOT_PASSWORD": rootPassword,
+			"RUSTFS_ACCESS_KEY":     rootUser,
+			"RUSTFS_SECRET_KEY":     rootPassword,
+			"RUSTFS_CONSOLE_ENABLE": "false",
 		}),
 		testcontainers.WithExposedPorts("9000/tcp"),
-		testcontainers.WithWaitStrategy(wait.ForHTTP("/minio/health/ready").WithPort("9000/tcp").WithStartupTimeout(2*time.Minute)),
+		testcontainers.WithWaitStrategy(wait.ForHTTP("/health/ready").WithPort("9000/tcp").WithStartupTimeout(2*time.Minute)),
 	)
 	testcontainers.CleanupContainer(t, ctr)
 	if err != nil {
-		t.Fatalf("start MinIO: %v", err)
+		t.Fatalf("start RustFS: %v", err)
 	}
 	endpoint, err := ctr.PortEndpoint(ctx, "9000/tcp", "http")
 	if err != nil {
@@ -86,8 +87,11 @@ func sdk(endpoint string) *s3.Client {
 	})
 }
 
+// makeBucket retries longer than the SDK default: a server can report ready and still
+// answer 503 to its first requests, and three quick attempts are not always enough.
 func makeBucket(ctx context.Context, endpoint string) error {
-	_, err := sdk(endpoint).CreateBucket(ctx, &s3.CreateBucketInput{Bucket: aws.String(bucket)})
+	_, err := sdk(endpoint).CreateBucket(ctx, &s3.CreateBucketInput{Bucket: aws.String(bucket)},
+		func(o *s3.Options) { o.RetryMaxAttempts = 10 })
 	return err
 }
 
@@ -103,7 +107,7 @@ func headers(ctx context.Context, endpoint, key string) (string, string, error) 
 // Content-Type and Cache-Control it writes, the not-found mapping and the
 // credentials-error classification.
 func TestS3Store(t *testing.T) {
-	endpoint := startMinIO(t)
+	endpoint := startRustFS(t)
 	ctx := context.Background()
 	s := newStore(t, endpoint, rootPassword)
 	if err := makeBucket(ctx, endpoint); err != nil {
